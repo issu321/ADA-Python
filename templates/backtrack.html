@@ -1,0 +1,242 @@
+{% extends "base.html" %}
+{% block title %}Backtracking | USSU Algorithm Analyzer v4.0
+{% if result %}
+<div class="glass-card animate-in" style="margin-top: 24px;">
+    <h3 style="font-family: 'Orbitron'; color: var(--bright-cyan); margin-bottom: 12px;">🌲 Backtracking Tree Analysis</h3>
+    <div class="process-step" data-step="1">
+        <h4 style="color: #f8fafc; font-size: 14px; margin-bottom: 4px;">State Space Exploration</h4>
+        <p style="color: #94a3b8; font-size: 12px;">{{ result.algorithm }} — DFS over state space with constraint checking. {{ result.recursions }} recursive calls, {{ result.comparisons }} constraint checks.</p>
+    </div>
+    <div class="process-step" data-step="2">
+        <h4 style="color: #f8fafc; font-size: 14px; margin-bottom: 4px;">Pruning</h4>
+        <p style="color: #94a3b8; font-size: 12px;">Invalid branches pruned early via constraint validation. Reduced search space from exponential to manageable subset.</p>
+    </div>
+    <div class="process-step" data-step="3">
+        <h4 style="color: #f8fafc; font-size: 14px; margin-bottom: 4px;">Solution</h4>
+        <p style="color: #94a3b8; font-size: 12px;">Found in {{ "%.4f"|format(result.execution_time_ms) }}ms. Complexity: {{ result.time_complexity }}.</p>
+    </div>
+</div>
+{% endif %}
+
+{% endblock %}
+{% block content %}
+<div class="page-header animate-in">
+    <h1>🌲 BACKTRACKING</h1>
+    <p>N-Queens, Sudoku, Subset Sum, Graph Coloring, and Hamiltonian Cycle with visual puzzles.</p>
+    <div class="header-line"></div>
+</div>
+
+<div class="grid grid-2">
+    <div class="glass-card animate-in delay-1">
+        <h3 style="font-family: 'Orbitron'; color: var(--bright-cyan); margin-bottom: 16px;">Select Puzzle</h3>
+        <form method="POST" id="btForm">
+            <div class="form-group">
+                <label class="form-label">Puzzle</label>
+                <select name="algo" class="form-select" id="btAlgo" onchange="updateBtFields()">
+                    <option value="n_queens" selected>N-Queens</option>
+                    <option value="sudoku">Sudoku Solver</option>
+                    <option value="subset_sum">Subset Sum</option>
+                    <option value="graph_coloring">Graph Coloring</option>
+                    <option value="hamiltonian">Hamiltonian Cycle</option>
+                </select>
+            </div>
+            <div id="btFields">
+                <div class="form-group">
+                    <label class="form-label">Board Size (N)</label>
+                    <input type="number" name="n" value="8" min="4" max="12" class="form-input">
+                </div>
+            </div>
+            <button type="submit" class="btn-liquid btn-liquid-glow">Solve Puzzle</button>
+        </form>
+    </div>
+
+    <div class="glass-card animate-in delay-2">
+        <h3 style="font-family: 'Orbitron'; color: var(--bright-cyan); margin-bottom: 16px;">Puzzle Info</h3>
+        <div class="algo-card">
+            <h3>N-Queens</h3>
+            <span class="badge badge-cyan">O(n!)</span>
+            <span class="badge badge-violet">O(n²) Space</span>
+            <p style="color: #94a3b8; font-size: 13px; margin-top: 8px;">Place n queens on n×n board so no two attack each other. Classic backtracking with pruning.</p>
+        </div>
+        <div class="algo-card">
+            <h3>Sudoku Solver</h3>
+            <span class="badge badge-cyan">O(9^(n²))</span>
+            <span class="badge badge-violet">O(n²) Space</span>
+            <p style="color: #94a3b8; font-size: 13px; margin-top: 8px;">Fill 9×9 grid so each row, column, and 3×3 box contains 1-9. Constraint satisfaction.</p>
+        </div>
+        <div class="algo-card">
+            <h3>Hamiltonian Cycle</h3>
+            <span class="badge badge-cyan">O((V-1)!)</span>
+            <span class="badge badge-violet">O(V) Space</span>
+            <p style="color: #94a3b8; font-size: 13px; margin-top: 8px;">Find cycle visiting every vertex exactly once. NP-Complete problem solved via backtracking.</p>
+        </div>
+    </div>
+</div>
+
+{% if result %}
+<div class="glass-card animate-in" style="margin-top: 24px;">
+    <h3 style="font-family: 'Orbitron'; color: var(--bright-cyan); margin-bottom: 12px;">Result</h3>
+    <div class="grid grid-4">
+        <div class="metric-card">
+            <div class="metric-label">Algorithm</div>
+            <div class="metric-value" style="font-size: 14px;">{{ result.algorithm }}</div>
+        </div>
+        <div class="metric-card">
+            <div class="metric-label">Time (ms)</div>
+            <div class="metric-value">{{ "%.4f"|format(result.execution_time_ms) }}</div>
+        </div>
+        <div class="metric-card">
+            <div class="metric-label">Memory</div>
+            <div class="metric-value">{{ "%.2f"|format(result.memory_used_kb) }} <span style="font-size:10px;color:#64748b">KB</span></div>
+        </div>
+        <div class="metric-card">
+            <div class="metric-label">Recursions</div>
+            <div class="metric-value">{{ result.recursions }}</div>
+        </div>
+    </div>
+    <div style="margin-top: 16px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px;">
+        <div class="result-detail-card">
+            <div class="result-detail-label">Comparisons</div>
+            <div class="result-detail-value">{{ result.comparisons }}</div>
+        </div>
+        <div class="result-detail-card">
+            <div class="result-detail-label">Complexity</div>
+            <div class="result-detail-value" style="font-size: 14px;">{{ result.time_complexity }}</div>
+        </div>
+    </div>
+        <div class="metric-card">
+            <div class="metric-label">Time (ms)</div>
+            <div class="metric-value">{{ "%.4f"|format(result.execution_time_ms) }}</div>
+        </div>
+        <div class="metric-card">
+            <div class="metric-label">Recursions</div>
+            <div class="metric-value">{{ result.recursions }}</div>
+        </div>
+        <div class="metric-card">
+            <div class="metric-label">Comparisons</div>
+            <div class="metric-value">{{ result.comparisons }}</div>
+        </div>
+    </div>
+    <div class="code-block" style="margin-top: 16px;">
+        {% if result.solutions_found is defined %}Solutions Found: {{ result.solutions_found }}<br>{% endif %}
+        {% if result.solved is defined %}Solved: {{ result.solved }}<br>{% endif %}
+        {% if result.subsets is defined %}Subsets: {{ result.subsets }}<br>Count: {{ result.count }}<br>{% endif %}
+        {% if result.possible is defined %}Colorable: {{ result.possible }}<br>Colors: {{ result.coloring }}<br>Colors Needed: {{ result.colors_needed }}<br>{% endif %}
+        {% if result.found is defined %}Found: {{ result.found }}<br>Cycle: {{ result.cycle }}<br>{% endif %}
+    </div>
+    {% if result.first_solution is defined %}
+    <div style="margin-top: 16px;">
+        <label class="form-label">First Solution (Board)</label>
+        <div style="display: inline-block; background: rgba(15,23,42,0.8); padding: 16px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.06);">
+            {% for row in result.first_solution %}
+            <div style="display: flex;">
+                {% for cell in row %}
+                <div style="width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; border: 1px solid rgba(255,255,255,0.1); background: {% if cell == 1 %}rgba(6,182,212,0.3){% else %}rgba(30,41,59,0.5){% endif %}; color: {% if cell == 1 %}var(--bright-cyan){% else %}#64748b{% endif %}; font-weight: 700;">
+                    {% if cell == 1 %}♛{% else %}·{% endif %}
+                </div>
+                {% endfor %}
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+    {% if result.grid is defined %}
+    <div style="margin-top: 16px;">
+        <label class="form-label">Solved Sudoku</label>
+        <div style="display: inline-block; background: rgba(15,23,42,0.8); padding: 16px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.06);">
+            {% for row in result.grid %}
+            <div style="display: flex;">
+                {% for cell in row %}
+                <div style="width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; border: 1px solid rgba(255,255,255,0.1); background: rgba(30,41,59,0.5); color: var(--bright-cyan); font-weight: 700;">{{ cell }}</div>
+                {% endfor %}
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endif %}
+
+{% if result %}
+<div class="glass-card animate-in" style="margin-top: 24px;">
+    <h3 style="font-family: 'Orbitron'; color: var(--bright-cyan); margin-bottom: 12px;">🌲 Backtracking Tree Analysis</h3>
+    <div class="process-step" data-step="1">
+        <h4 style="color: #f8fafc; font-size: 14px; margin-bottom: 4px;">State Space Exploration</h4>
+        <p style="color: #94a3b8; font-size: 12px;">{{ result.algorithm }} — DFS over state space with constraint checking. {{ result.recursions }} recursive calls, {{ result.comparisons }} constraint checks.</p>
+    </div>
+    <div class="process-step" data-step="2">
+        <h4 style="color: #f8fafc; font-size: 14px; margin-bottom: 4px;">Pruning</h4>
+        <p style="color: #94a3b8; font-size: 12px;">Invalid branches pruned early via constraint validation. Reduced search space from exponential to manageable subset.</p>
+    </div>
+    <div class="process-step" data-step="3">
+        <h4 style="color: #f8fafc; font-size: 14px; margin-bottom: 4px;">Solution</h4>
+        <p style="color: #94a3b8; font-size: 12px;">Found in {{ "%.4f"|format(result.execution_time_ms) }}ms. Complexity: {{ result.time_complexity }}.</p>
+    </div>
+</div>
+{% endif %}
+
+{% endblock %}
+{% block extra_scripts %}
+<script>
+    const btFieldsMap = {
+        n_queens: `
+            <div class="form-group"><label class="form-label">Board Size (N)</label><input type="number" name="n" value="8" min="4" max="12" class="form-input"></div>`,
+        sudoku: `
+            <div class="form-group"><label class="form-label">Enter 9 rows, 0 for empty (space separated)</label>
+            <textarea name="row_0" class="form-textarea" style="min-height: 30px; margin-bottom: 4px;">5 3 0 0 7 0 0 0 0</textarea>
+            <textarea name="row_1" class="form-textarea" style="min-height: 30px; margin-bottom: 4px;">6 0 0 1 9 5 0 0 0</textarea>
+            <textarea name="row_2" class="form-textarea" style="min-height: 30px; margin-bottom: 4px;">0 9 8 0 0 0 0 6 0</textarea>
+            <textarea name="row_3" class="form-textarea" style="min-height: 30px; margin-bottom: 4px;">8 0 0 0 6 0 0 0 3</textarea>
+            <textarea name="row_4" class="form-textarea" style="min-height: 30px; margin-bottom: 4px;">4 0 0 8 0 3 0 0 1</textarea>
+            <textarea name="row_5" class="form-textarea" style="min-height: 30px; margin-bottom: 4px;">7 0 0 0 2 0 0 0 6</textarea>
+            <textarea name="row_6" class="form-textarea" style="min-height: 30px; margin-bottom: 4px;">0 6 0 0 0 0 2 8 0</textarea>
+            <textarea name="row_7" class="form-textarea" style="min-height: 30px; margin-bottom: 4px;">0 0 0 4 1 9 0 0 5</textarea>
+            <textarea name="row_8" class="form-textarea" style="min-height: 30px; margin-bottom: 4px;">0 0 0 0 8 0 0 7 9</textarea>
+            </div>`,
+        subset_sum: `
+            <div class="form-group"><label class="form-label">Array</label><input type="text" name="arr" value="3 34 4 12 5 2" class="form-input"></div>
+            <div class="form-group"><label class="form-label">Target</label><input type="number" name="target" value="9" class="form-input"></div>`,
+        graph_coloring: `
+            <div class="form-group"><label class="form-label">Nodes</label><input type="number" name="n" value="4" min="2" max="10" class="form-input"></div>
+            <div class="form-group"><label class="form-label">Colors</label><input type="number" name="m" value="3" min="1" max="10" class="form-input"></div>
+            <div class="form-group"><label class="form-label">Adjacency Matrix (one row per line)</label>
+            <textarea name="adj_row_0" class="form-textarea" style="min-height: 30px; margin-bottom: 4px;">0 1 1 1</textarea>
+            <textarea name="adj_row_1" class="form-textarea" style="min-height: 30px; margin-bottom: 4px;">1 0 1 0</textarea>
+            <textarea name="adj_row_2" class="form-textarea" style="min-height: 30px; margin-bottom: 4px;">1 1 0 1</textarea>
+            <textarea name="adj_row_3" class="form-textarea" style="min-height: 30px; margin-bottom: 4px;">1 0 1 0</textarea>
+            </div>`,
+        hamiltonian: `
+            <div class="form-group"><label class="form-label">Nodes</label><input type="number" name="n" value="4" min="2" max="10" class="form-input"></div>
+            <div class="form-group"><label class="form-label">Start Node</label><input type="number" name="start" value="0" min="0" class="form-input"></div>
+            <div class="form-group"><label class="form-label">Adjacency Matrix (one row per line)</label>
+            <textarea name="ham_row_0" class="form-textarea" style="min-height: 30px; margin-bottom: 4px;">0 1 1 1</textarea>
+            <textarea name="ham_row_1" class="form-textarea" style="min-height: 30px; margin-bottom: 4px;">1 0 1 0</textarea>
+            <textarea name="ham_row_2" class="form-textarea" style="min-height: 30px; margin-bottom: 4px;">1 1 0 1</textarea>
+            <textarea name="ham_row_3" class="form-textarea" style="min-height: 30px; margin-bottom: 4px;">1 0 1 0</textarea>
+            </div>`
+    };
+    function updateBtFields() {
+        const algo = document.getElementById('btAlgo').value;
+        document.getElementById('btFields').innerHTML = btFieldsMap[algo] || '';
+    }
+</script>
+
+{% if result %}
+<div class="glass-card animate-in" style="margin-top: 24px;">
+    <h3 style="font-family: 'Orbitron'; color: var(--bright-cyan); margin-bottom: 12px;">🌲 Backtracking Tree Analysis</h3>
+    <div class="process-step" data-step="1">
+        <h4 style="color: #f8fafc; font-size: 14px; margin-bottom: 4px;">State Space Exploration</h4>
+        <p style="color: #94a3b8; font-size: 12px;">{{ result.algorithm }} — DFS over state space with constraint checking. {{ result.recursions }} recursive calls, {{ result.comparisons }} constraint checks.</p>
+    </div>
+    <div class="process-step" data-step="2">
+        <h4 style="color: #f8fafc; font-size: 14px; margin-bottom: 4px;">Pruning</h4>
+        <p style="color: #94a3b8; font-size: 12px;">Invalid branches pruned early via constraint validation. Reduced search space from exponential to manageable subset.</p>
+    </div>
+    <div class="process-step" data-step="3">
+        <h4 style="color: #f8fafc; font-size: 14px; margin-bottom: 4px;">Solution</h4>
+        <p style="color: #94a3b8; font-size: 12px;">Found in {{ "%.4f"|format(result.execution_time_ms) }}ms. Complexity: {{ result.time_complexity }}.</p>
+    </div>
+</div>
+{% endif %}
+
+{% endblock %}

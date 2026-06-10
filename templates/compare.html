@@ -1,0 +1,251 @@
+{% extends "base.html" %}
+{% block title %}Compare All | USSU Algorithm Analyzer v4.0{% endblock %}
+{% block content %}
+<div class="page-header animate-in">
+    <h1>⚖️ COMPARE ALL</h1>
+    <p>Head-to-head algorithm battles across categories with performance charts and deep process analysis.</p>
+    <div class="header-line"></div>
+</div>
+
+<div class="grid grid-2">
+    <div class="glass-card animate-in delay-1">
+        <h3 style="font-family: 'Orbitron'; color: var(--bright-cyan); margin-bottom: 16px;">Battle Setup</h3>
+        <form method="POST">
+            <div class="form-group">
+                <label class="form-label">Category</label>
+                <select name="category" class="form-select" id="catSelect" onchange="updateCompareFields()">
+                    <option value="sort" selected>Sorting Algorithms</option>
+                    <option value="search">Searching Algorithms</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Input Array (space separated)</label>
+                <input type="text" name="arr" value="64 34 25 12 22 11 90 5 77 30 45 88 2 67 99 15 8 73 41 29" class="form-input">
+            </div>
+            <div id="compareFields">
+                <!-- Search needs target -->
+            </div>
+            <button type="submit" class="btn-liquid btn-liquid-glow">Battle!</button>
+        </form>
+    </div>
+
+    <div class="glass-card animate-in delay-2">
+        <h3 style="font-family: 'Orbitron'; color: var(--bright-cyan); margin-bottom: 16px;">Battle Rules</h3>
+        <div class="algo-card">
+            <h3>Sorting Battle</h3>
+            <span class="badge badge-cyan">13 Algorithms</span>
+            <span class="badge badge-violet">Time + Space + Stability</span>
+            <p style="color: #94a3b8; font-size: 13px; margin-top: 8px;">All sorting algorithms race on the same input. Slow algorithms (O(n²)) skipped for inputs > 2000 elements. Winner is determined by execution time.</p>
+        </div>
+        <div class="algo-card">
+            <h3>Search Battle</h3>
+            <span class="badge badge-cyan">8 Algorithms</span>
+            <span class="badge badge-violet">Comparisons + Accesses</span>
+            <p style="color: #94a3b8; font-size: 13px; margin-top: 8px;">All search algorithms compete on the same array and target. Measures time, comparisons, and success rate. Binary search family expected to dominate.</p>
+        </div>
+    </div>
+</div>
+
+{% if chart_img %}
+<div class="glass-card animate-in" style="margin-top: 24px;">
+    <h3 style="font-family: 'Orbitron'; color: var(--bright-cyan); margin-bottom: 12px;">Performance Chart</h3>
+    <img src="data:image/png;base64,{{ chart_img }}" style="width: 100%; border-radius: 12px; border: 1px solid rgba(255,255,255,0.06);">
+</div>
+{% endif %}
+
+{% if result %}
+<div class="glass-card animate-in" style="margin-top: 24px;">
+    <h3 style="font-family: 'Orbitron'; color: var(--bright-cyan); margin-bottom: 12px;">Battle Results</h3>
+    <table class="cyber-table">
+        <thead>
+            <tr>
+                <th>Algorithm</th>
+                <th>Time (ms)</th>
+                <th>Complexity</th>
+                {% if result[0].stable is defined %}<th>Stable</th>{% endif %}
+                {% if result[0].found is defined %}<th>Found</th>{% endif %}
+                {% if result[0].comparisons is defined %}<th>Comparisons</th>{% endif %}
+            </tr>
+        </thead>
+        <tbody>
+            {% for r in result %}
+            <tr class="animate-row" style="animation: fadeIn 0.4s ease-out {{ loop.index0 * 0.08 }}s forwards; opacity: 0;">
+                <td style="font-family: 'Orbitron'; font-size: 12px; color: var(--bright-cyan);">{{ r.name }}</td>
+                <td>
+                    {% if r.time_ms is number and r.time_ms < 999999 %}
+                        {{ "%.4f"|format(r.time_ms) }}
+                    {% else %}
+                        Skipped
+                    {% endif %}
+                </td>
+                <td><span class="badge badge-cyan">{{ r.complexity }}</span></td>
+                {% if r.stable is defined %}<td style="color: {% if r.stable == 'Yes' %}var(--green){% else %}var(--red){% endif %}">{{ r.stable }}</td>{% endif %}
+                {% if r.found is defined %}<td style="color: {% if r.found %}var(--green){% else %}var(--red){% endif %}">{{ "Yes" if r.found else "No" }}</td>{% endif %}
+                {% if r.comparisons is defined %}<td>{{ r.comparisons }}</td>{% endif %}
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div class="section-divider animate-in">
+    <h3>▸ DETAILED PROCESS ANALYSIS</h3>
+    <div class="line"></div>
+</div>
+
+{% if request.form.get('category') == 'sort' or not request.form.get('category') %}
+<div class="grid grid-2">
+    <div class="glass-card animate-in delay-1">
+        <h3 style="font-family: 'Orbitron'; color: var(--bright-cyan); margin-bottom: 12px;">📊 How Sorting Works</h3>
+        <div class="algo-card">
+            <h3>1. Bubble Sort</h3>
+            <span class="badge badge-cyan">O(n²)</span>
+            <span class="badge badge-green">Stable</span>
+            <p style="color: #94a3b8; font-size: 13px; margin-top: 8px;">Repeatedly steps through the list, compares adjacent elements and swaps them if they are in the wrong order. The pass through the list is repeated until the list is sorted. Like bubbles rising to the surface — largest elements "bubble up" to their correct position.</p>
+            <div class="code-block" style="margin-top: 8px;">for i in range(n):<br>  for j in range(0, n-i-1):<br>    if arr[j] > arr[j+1]:<br>      swap(arr[j], arr[j+1])</div>
+        </div>
+        <div class="algo-card">
+            <h3>2. Merge Sort</h3>
+            <span class="badge badge-cyan">O(n log n)</span>
+            <span class="badge badge-green">Stable</span>
+            <p style="color: #94a3b8; font-size: 13px; margin-top: 8px;">Divide-and-conquer: splits array in half recursively until single elements, then merges sorted halves. Guaranteed n log n performance. The merge step compares elements from two sorted subarrays and builds a larger sorted array.</p>
+            <div class="code-block" style="margin-top: 8px;">def merge_sort(arr):<br>  if len(arr) <= 1: return arr<br>  mid = len(arr) // 2<br>  left = merge_sort(arr[:mid])<br>  right = merge_sort(arr[mid:])<br>  return merge(left, right)</div>
+        </div>
+        <div class="algo-card">
+            <h3>3. Quick Sort</h3>
+            <span class="badge badge-cyan">O(n log n) avg</span>
+            <span class="badge badge-red">Unstable</span>
+            <p style="color: #94a3b8; font-size: 13px; margin-top: 8px;">Pick a pivot, partition array into elements less than and greater than pivot, recursively sort partitions. In-place with O(log n) stack space. Fastest in practice for large random datasets. Worst case O(n²) when pivot selection is poor.</p>
+            <div class="code-block" style="margin-top: 8px;">def quick_sort(arr, low, high):<br>  if low < high:<br>    pi = partition(arr, low, high)<br>    quick_sort(arr, low, pi-1)<br>    quick_sort(arr, pi+1, high)</div>
+        </div>
+        <div class="algo-card">
+            <h3>4. Heap Sort</h3>
+            <span class="badge badge-cyan">O(n log n)</span>
+            <span class="badge badge-red">Unstable</span>
+            <p style="color: #94a3b8; font-size: 13px; margin-top: 8px;">Build a max-heap from the array, then repeatedly extract the maximum element and place it at the end. In-place sorting with guaranteed O(n log n) performance. Uses heapify to maintain heap property after each extraction.</p>
+            <div class="code-block" style="margin-top: 8px;">build_max_heap(arr)<br>for i from n-1 down to 1:<br>  swap(arr[0], arr[i])<br>  heapify(arr, 0, i)</div>
+        </div>
+    </div>
+    <div class="glass-card animate-in delay-2">
+        <h3 style="font-family: 'Orbitron'; color: var(--bright-cyan); margin-bottom: 12px;">🔬 Sorting Deep Dive</h3>
+        <div class="algo-card">
+            <h3>5. Counting Sort</h3>
+            <span class="badge badge-cyan">O(n + k)</span>
+            <span class="badge badge-green">Stable</span>
+            <p style="color: #94a3b8; font-size: 13px; margin-top: 8px;">Non-comparison based. Count occurrences of each value, compute cumulative counts, then place elements in output array in stable order. Only works for integer ranges. Extremely fast when k (range) is small.</p>
+        </div>
+        <div class="algo-card">
+            <h3>6. Radix Sort</h3>
+            <span class="badge badge-cyan">O(d(n+k))</span>
+            <span class="badge badge-green">Stable</span>
+            <p style="color: #94a3b8; font-size: 13px; margin-top: 8px;">Sorts by processing individual digits from least significant to most significant. Uses counting sort as a subroutine for each digit. Handles large integers efficiently when digit count d is small.</p>
+        </div>
+        <div class="algo-card">
+            <h3>7. Shell Sort</h3>
+            <span class="badge badge-cyan">O(n log² n)</span>
+            <span class="badge badge-red">Unstable</span>
+            <p style="color: #94a3b8; font-size: 13px; margin-top: 8px;">Generalization of insertion sort. Sorts elements that are gap apart, then reduces gap. Final gap of 1 is regular insertion sort. Performance depends on gap sequence (Shell, Knuth, Ciura).</p>
+        </div>
+        <div class="algo-card">
+            <h3>8. Timsort</h3>
+            <span class="badge badge-cyan">O(n log n)</span>
+            <span class="badge badge-green">Stable</span>
+            <p style="color: #94a3b8; font-size: 13px; margin-top: 8px;">Python's built-in sort. Hybrid of merge sort and insertion sort. Identifies "runs" (already sorted sequences) and merges them. Highly optimized for real-world data with existing order. Best practical performance.</p>
+        </div>
+        <div style="margin-top: 16px; padding: 16px; background: rgba(6,182,212,0.05); border-radius: 12px; border: 1px solid rgba(6,182,212,0.15);">
+            <h4 style="color: var(--bright-cyan); font-family: 'Orbitron'; font-size: 14px; margin-bottom: 8px;">💡 Sorting Strategy Guide</h4>
+            <p style="color: #94a3b8; font-size: 12px; line-height: 1.6;">
+                <strong style="color: var(--green);">Small arrays (n < 50):</strong> Insertion Sort<br>
+                <strong style="color: var(--green);">General purpose:</strong> Timsort / Merge Sort<br>
+                <strong style="color: var(--green);">In-place needed:</strong> Quick Sort / Heap Sort<br>
+                <strong style="color: var(--green);">Integer range small:</strong> Counting / Radix Sort<br>
+                <strong style="color: var(--green);">Stability required:</strong> Merge Sort / Timsort
+            </p>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{% if request.form.get('category') == 'search' %}
+<div class="grid grid-2">
+    <div class="glass-card animate-in delay-1">
+        <h3 style="font-family: 'Orbitron'; color: var(--bright-cyan); margin-bottom: 12px;">🔍 How Searching Works</h3>
+        <div class="algo-card">
+            <h3>1. Linear Search</h3>
+            <span class="badge badge-cyan">O(n)</span>
+            <span class="badge badge-violet">O(1) Space</span>
+            <p style="color: #94a3b8; font-size: 13px; margin-top: 8px;">Sequentially checks each element until the target is found or the end is reached. No preprocessing required. Works on unsorted data. Simple but slow for large datasets. Best when data is small or unsorted.</p>
+            <div class="code-block" style="margin-top: 8px;">for i in range(len(arr)):<br>  if arr[i] == target:<br>    return i<br>return -1</div>
+        </div>
+        <div class="algo-card">
+            <h3>2. Binary Search</h3>
+            <span class="badge badge-cyan">O(log n)</span>
+            <span class="badge badge-violet">O(1) Space</span>
+            <span class="badge badge-green">Requires Sorted</span>
+            <p style="color: #94a3b8; font-size: 13px; margin-top: 8px;">Compare target with middle element. If equal, return. If target is smaller, search left half. Otherwise search right half. Repeat until found or bounds cross. Requires sorted array. The gold standard for sorted data.</p>
+            <div class="code-block" style="margin-top: 8px;">while left <= right:<br>  mid = (left + right) // 2<br>  if arr[mid] == target: return mid<br>  elif arr[mid] < target: left = mid + 1<br>  else: right = mid - 1</div>
+        </div>
+        <div class="algo-card">
+            <h3>3. Jump Search</h3>
+            <span class="badge badge-cyan">O(√n)</span>
+            <span class="badge badge-violet">O(1) Space</span>
+            <p style="color: #94a3b8; font-size: 13px; margin-top: 8px;">Jump ahead by √n steps until finding a block where target could be, then linear search backward. Balance between linear and binary search. Optimal jump size is √n for minimizing comparisons.</p>
+            <div class="code-block" style="margin-top: 8px;">step = int(sqrt(n))<br>prev = 0<br>while arr[min(step,n)-1] < target:<br>  prev = step; step += sqrt(n)<br>if prev >= n: return -1<br>while arr[prev] < target: prev += 1<br>if arr[prev] == target: return prev</div>
+        </div>
+        <div class="algo-card">
+            <h3>4. Interpolation Search</h3>
+            <span class="badge badge-cyan">O(log log n) avg</span>
+            <span class="badge badge-violet">O(1) Space</span>
+            <p style="color: #94a3b8; font-size: 13px; margin-top: 8px;">Estimates position using linear interpolation: pos = low + ((target - arr[low]) / (arr[high] - arr[low])) * (high - low). Best for uniformly distributed sorted data. Can degrade to O(n) for non-uniform distributions.</p>
+            <div class="code-block" style="margin-top: 8px;">pos = low + int((target - arr[low]) /<br>  (arr[high] - arr[low]) * (high - low))<br>if arr[pos] == target: return pos<br>elif arr[pos] < target: low = pos + 1<br>else: high = pos - 1</div>
+        </div>
+    </div>
+    <div class="glass-card animate-in delay-2">
+        <h3 style="font-family: 'Orbitron'; color: var(--bright-cyan); margin-bottom: 12px;">🔬 Search Deep Dive</h3>
+        <div class="algo-card">
+            <h3>5. Exponential Search</h3>
+            <span class="badge badge-cyan">O(log n)</span>
+            <span class="badge badge-violet">O(1) Space</span>
+            <p style="color: #94a3b8; font-size: 13px; margin-top: 8px;">Find range where element exists by checking indices 1, 2, 4, 8... (exponential jumps). Then binary search within that range. Useful for unbounded/infinite arrays. First element checked is at index 0.</p>
+        </div>
+        <div class="algo-card">
+            <h3>6. Ternary Search</h3>
+            <span class="badge badge-cyan">O(log₃ n)</span>
+            <span class="badge badge-violet">O(1) Space</span>
+            <p style="color: #94a3b8; font-size: 13px; margin-top: 8px;">Divide array into three parts using two midpoints. Eliminate one-third of the search space each iteration. Slightly slower than binary search in practice due to more comparisons, but useful for unimodal function optimization.</p>
+        </div>
+        <div class="algo-card">
+            <h3>7. Fibonacci Search</h3>
+            <span class="badge badge-cyan">O(log n)</span>
+            <span class="badge badge-violet">O(1) Space</span>
+            <p style="color: #94a3b8; font-size: 13px; margin-top: 8px;">Uses Fibonacci numbers to divide array. Find smallest Fibonacci number ≥ n, then compare element at Fibonacci offset. Eliminates ~1/φ (61.8%) of remaining elements. Interesting mathematical property but rarely used in practice.</p>
+        </div>
+        <div style="margin-top: 16px; padding: 16px; background: rgba(6,182,212,0.05); border-radius: 12px; border: 1px solid rgba(6,182,212,0.15);">
+            <h4 style="color: var(--bright-cyan); font-family: 'Orbitron'; font-size: 14px; margin-bottom: 8px;">💡 Search Strategy Guide</h4>
+            <p style="color: #94a3b8; font-size: 12px; line-height: 1.6;">
+                <strong style="color: var(--green);">Unsorted data:</strong> Linear Search<br>
+                <strong style="color: var(--green);">Sorted array:</strong> Binary Search<br>
+                <strong style="color: var(--green);">Uniform distribution:</strong> Interpolation Search<br>
+                <strong style="color: var(--green);">Unknown/infinite size:</strong> Exponential Search<br>
+                <strong style="color: var(--green);">Function optimization:</strong> Ternary Search<br>
+                <strong style="color: var(--green);">Small array:</strong> Linear or Jump Search
+            </p>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{% endif %}
+{% endblock %}
+{% block extra_scripts %}
+<script>
+    const compareFieldsMap = {
+        search: `<div class="form-group"><label class="form-label">Target Value</label><input type="number" name="target" value="7" class="form-input"></div>`
+    };
+    function updateCompareFields() {
+        const cat = document.getElementById('catSelect').value;
+        document.getElementById('compareFields').innerHTML = compareFieldsMap[cat] || '';
+    }
+    updateCompareFields();
+</script>
+{% endblock %}

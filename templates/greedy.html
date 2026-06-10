@@ -1,0 +1,207 @@
+{% extends "base.html" %}
+{% block title %}Greedy Algorithms | USSU Algorithm Analyzer v4.0
+{% if result %}
+<div class="glass-card animate-in" style="margin-top: 24px;">
+    <h3 style="font-family: 'Orbitron'; color: var(--bright-cyan); margin-bottom: 12px;">💎 Greedy Strategy Analysis</h3>
+    <div class="process-step" data-step="1">
+        <h4 style="color: #f8fafc; font-size: 14px; margin-bottom: 4px;">Greedy Choice</h4>
+        <p style="color: #94a3b8; font-size: 12px;">{{ result.algorithm }} — {{ result.iterations }} greedy choices made, {{ result.comparisons }} comparisons.</p>
+    </div>
+    <div class="process-step" data-step="2">
+        <h4 style="color: #f8fafc; font-size: 14px; margin-bottom: 4px;">Local Optimal → Global Optimal</h4>
+        <p style="color: #94a3b8; font-size: 12px;">At each step, made locally optimal decision without reconsideration. Proof by exchange argument or matroid theory.</p>
+    </div>
+    <div class="process-step" data-step="3">
+        <h4 style="color: #f8fafc; font-size: 14px; margin-bottom: 4px;">Result</h4>
+        <p style="color: #94a3b8; font-size: 12px;">Solution found in {{ "%.4f"|format(result.execution_time_ms) }}ms. Complexity: {{ result.time_complexity }}.</p>
+    </div>
+</div>
+{% endif %}
+
+{% endblock %}
+{% block content %}
+<div class="page-header animate-in">
+    <h1>💎 GREEDY ALGORITHMS</h1>
+    <p>Activity Selection, Fractional Knapsack, Huffman Coding, Job Sequencing, and Minimum Coins.</p>
+    <div class="header-line"></div>
+</div>
+
+<div class="grid grid-2">
+    <div class="glass-card animate-in delay-1">
+        <h3 style="font-family: 'Orbitron'; color: var(--bright-cyan); margin-bottom: 16px;">Select Algorithm</h3>
+        <form method="POST" id="greedyForm">
+            <div class="form-group">
+                <label class="form-label">Algorithm</label>
+                <select name="algo" class="form-select" id="greedyAlgo" onchange="updateGreedyFields()">
+                    <option value="activity" selected>Activity Selection</option>
+                    <option value="fractional_knapsack">Fractional Knapsack</option>
+                    <option value="huffman">Huffman Coding</option>
+                    <option value="job_sequencing">Job Sequencing with Deadlines</option>
+                    <option value="min_coins">Minimum Coins (Greedy)</option>
+                </select>
+            </div>
+            <div id="greedyFields">
+                <div class="form-group">
+                    <label class="form-label">Number of Activities</label>
+                    <input type="number" name="n" value="4" min="1" max="20" class="form-input">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Activities (start finish per line, e.g., "1 4" for A1)</label>
+                    <textarea name="activities" class="form-textarea" placeholder="1 4
+3 5
+0 6
+5 7"></textarea>
+                </div>
+            </div>
+            <button type="submit" class="btn-liquid btn-liquid-glow">Run Algorithm</button>
+        </form>
+    </div>
+
+    <div class="glass-card animate-in delay-2">
+        <h3 style="font-family: 'Orbitron'; color: var(--bright-cyan); margin-bottom: 16px;">Algorithm Info</h3>
+        <div class="algo-card">
+            <h3>Activity Selection</h3>
+            <span class="badge badge-cyan">O(n log n)</span>
+            <span class="badge badge-green">Optimal</span>
+            <p style="color: #94a3b8; font-size: 13px; margin-top: 8px;">Sort by finish time, greedily pick compatible activities. Classic greedy proof by exchange argument.</p>
+        </div>
+        <div class="algo-card">
+            <h3>Fractional Knapsack</h3>
+            <span class="badge badge-cyan">O(n log n)</span>
+            <span class="badge badge-green">Optimal</span>
+            <p style="color: #94a3b8; font-size: 13px; margin-top: 8px;">Sort by value/weight ratio, take fractions. Unlike 0/1 knapsack, greedy works here.</p>
+        </div>
+        <div class="algo-card">
+            <h3>Huffman Coding</h3>
+            <span class="badge badge-cyan">O(n log n)</span>
+            <span class="badge badge-green">Optimal Prefix</span>
+            <p style="color: #94a3b8; font-size: 13px; margin-top: 8px;">Build optimal prefix-free binary code using min-heap. Minimizes expected code length.</p>
+        </div>
+    </div>
+</div>
+
+{% if result %}
+<div class="glass-card animate-in" style="margin-top: 24px;">
+    <h3 style="font-family: 'Orbitron'; color: var(--bright-cyan); margin-bottom: 12px;">Result</h3>
+    <div class="grid grid-4">
+        <div class="metric-card">
+            <div class="metric-label">Algorithm</div>
+            <div class="metric-value" style="font-size: 14px;">{{ result.algorithm }}</div>
+        </div>
+        <div class="metric-card">
+            <div class="metric-label">Time (ms)</div>
+            <div class="metric-value">{{ "%.4f"|format(result.execution_time_ms) }}</div>
+        </div>
+        <div class="metric-card">
+            <div class="metric-label">Memory</div>
+            <div class="metric-value">{{ "%.2f"|format(result.memory_used_kb) }} <span style="font-size:10px;color:#64748b">KB</span></div>
+        </div>
+        <div class="metric-card">
+            <div class="metric-label">Iterations</div>
+            <div class="metric-value">{{ result.iterations }}</div>
+        </div>
+    </div>
+    <div style="margin-top: 16px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px;">
+        <div class="result-detail-card">
+            <div class="result-detail-label">Comparisons</div>
+            <div class="result-detail-value">{{ result.comparisons }}</div>
+        </div>
+        <div class="result-detail-card">
+            <div class="result-detail-label">Complexity</div>
+            <div class="result-detail-value" style="font-size: 14px;">{{ result.time_complexity }}</div>
+        </div>
+    </div>
+        <div class="metric-card">
+            <div class="metric-label">Time (ms)</div>
+            <div class="metric-value">{{ "%.4f"|format(result.execution_time_ms) }}</div>
+        </div>
+        <div class="metric-card">
+            <div class="metric-label">Iterations</div>
+            <div class="metric-value">{{ result.iterations }}</div>
+        </div>
+        <div class="metric-card">
+            <div class="metric-label">Comparisons</div>
+            <div class="metric-value">{{ result.comparisons }}</div>
+        </div>
+    </div>
+    <div class="code-block" style="margin-top: 16px;">
+        {% if result.selected is defined %}Selected: {{ result.selected }}<br>{% endif %}
+        {% if result.count is defined %}Count: {{ result.count }}<br>{% endif %}
+        {% if result.max_value is defined %}Max Value: {{ "%.2f"|format(result.max_value) }}<br>{% endif %}
+        {% if result.selected_items is defined %}Selected Items: {{ result.selected_items }}<br>{% endif %}
+        {% if result.codes is defined %}Codes: {{ result.codes }}<br>Total Bits: {{ result.total_bits }}<br>Avg Bits: {{ "%.2f"|format(result.average_bits) }}<br>{% endif %}
+        {% if result.total_profit is defined %}Total Profit: {{ result.total_profit }}<br>Scheduled: {{ result.scheduled_jobs }}<br>{% endif %}
+        {% if result.min_coins is defined %}Min Coins: {{ result.min_coins }}<br>Coins Used: {{ result.coins_used }}<br>{% endif %}
+        {% if result.warning is defined %}<span style="color: var(--yellow)">⚠ {{ result.warning }}</span><br>{% endif %}
+    </div>
+</div>
+{% endif %}
+
+{% if result %}
+<div class="glass-card animate-in" style="margin-top: 24px;">
+    <h3 style="font-family: 'Orbitron'; color: var(--bright-cyan); margin-bottom: 12px;">💎 Greedy Strategy Analysis</h3>
+    <div class="process-step" data-step="1">
+        <h4 style="color: #f8fafc; font-size: 14px; margin-bottom: 4px;">Greedy Choice</h4>
+        <p style="color: #94a3b8; font-size: 12px;">{{ result.algorithm }} — {{ result.iterations }} greedy choices made, {{ result.comparisons }} comparisons.</p>
+    </div>
+    <div class="process-step" data-step="2">
+        <h4 style="color: #f8fafc; font-size: 14px; margin-bottom: 4px;">Local Optimal → Global Optimal</h4>
+        <p style="color: #94a3b8; font-size: 12px;">At each step, made locally optimal decision without reconsideration. Proof by exchange argument or matroid theory.</p>
+    </div>
+    <div class="process-step" data-step="3">
+        <h4 style="color: #f8fafc; font-size: 14px; margin-bottom: 4px;">Result</h4>
+        <p style="color: #94a3b8; font-size: 12px;">Solution found in {{ "%.4f"|format(result.execution_time_ms) }}ms. Complexity: {{ result.time_complexity }}.</p>
+    </div>
+</div>
+{% endif %}
+
+{% endblock %}
+{% block extra_scripts %}
+<script>
+    const greedyFieldsMap = {
+        activity: `
+            <div class="form-group"><label class="form-label">Number of Activities</label><input type="number" name="n" value="4" min="1" max="20" class="form-input"></div>
+            <div class="form-group"><label class="form-label">Activities (start finish per line)</label><textarea name="activities" class="form-textarea" placeholder="1 4
+3 5
+0 6
+5 7"></textarea></div>`,
+        fractional_knapsack: `
+            <div class="form-group"><label class="form-label">Weights</label><input type="text" name="weights" value="10 20 30" class="form-input"></div>
+            <div class="form-group"><label class="form-label">Values</label><input type="text" name="values" value="60 100 120" class="form-input"></div>
+            <div class="form-group"><label class="form-label">Capacity</label><input type="number" name="capacity" value="50" class="form-input"></div>`,
+        huffman: `
+            <div class="form-group"><label class="form-label">Text</label><input type="text" name="text" value="hello world" class="form-input"></div>`,
+        job_sequencing: `
+            <div class="form-group"><label class="form-label">Number of Jobs</label><input type="number" name="n" value="3" min="1" max="20" class="form-input"></div>
+            <div class="form-group"><label class="form-label">Jobs (deadline profit per line)</label><textarea name="jobs" class="form-textarea" placeholder="2 100
+1 50
+2 10"></textarea></div>`,
+        min_coins: `
+            <div class="form-group"><label class="form-label">Coins</label><input type="text" name="coins" value="1 5 10 25" class="form-input"></div>
+            <div class="form-group"><label class="form-label">Amount</label><input type="number" name="amount" value="30" class="form-input"></div>`
+    };
+    function updateGreedyFields() {
+        const algo = document.getElementById('greedyAlgo').value;
+        document.getElementById('greedyFields').innerHTML = greedyFieldsMap[algo] || '';
+    }
+</script>
+
+{% if result %}
+<div class="glass-card animate-in" style="margin-top: 24px;">
+    <h3 style="font-family: 'Orbitron'; color: var(--bright-cyan); margin-bottom: 12px;">💎 Greedy Strategy Analysis</h3>
+    <div class="process-step" data-step="1">
+        <h4 style="color: #f8fafc; font-size: 14px; margin-bottom: 4px;">Greedy Choice</h4>
+        <p style="color: #94a3b8; font-size: 12px;">{{ result.algorithm }} — {{ result.iterations }} greedy choices made, {{ result.comparisons }} comparisons.</p>
+    </div>
+    <div class="process-step" data-step="2">
+        <h4 style="color: #f8fafc; font-size: 14px; margin-bottom: 4px;">Local Optimal → Global Optimal</h4>
+        <p style="color: #94a3b8; font-size: 12px;">At each step, made locally optimal decision without reconsideration. Proof by exchange argument or matroid theory.</p>
+    </div>
+    <div class="process-step" data-step="3">
+        <h4 style="color: #f8fafc; font-size: 14px; margin-bottom: 4px;">Result</h4>
+        <p style="color: #94a3b8; font-size: 12px;">Solution found in {{ "%.4f"|format(result.execution_time_ms) }}ms. Complexity: {{ result.time_complexity }}.</p>
+    </div>
+</div>
+{% endif %}
+
+{% endblock %}
